@@ -1,0 +1,7 @@
+fastapi
+pydantic-settings
+groq
+uvicorn
+python-multipart
+PyPDF2
+

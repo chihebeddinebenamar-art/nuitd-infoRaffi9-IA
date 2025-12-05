@@ -69,3 +69,4 @@ app/
 Pour toute question ou problème, consultez les logs dans le fichier `log.log` ou contactez l'équipe de développement.
 
 "# nuitd-infoRaffi9-IA"  
+"# nuitd-infoRaffi9-IA" 

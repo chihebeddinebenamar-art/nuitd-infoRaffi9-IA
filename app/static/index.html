@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8" />
+    <title>Haja ro3b – Rafiq-AI Chatbot</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <style>
+        :root {
+            --bg-gradient: radial-gradient(circle at top left, #ff4b9f 0%, #8a2be2 35%, #1b0646 70%, #050014 100%);
+            --accent: #ff4b9f;
+            --accent-soft: rgba(255, 75, 159, 0.25);
+            --primary-text: #fdfbff;
+            --secondary-text: #c3b8ff;
+            --card-bg: rgba(10, 6, 40, 0.8);
+            --border-soft: rgba(255, 255, 255, 0.08);
+            --shadow-soft: 0 18px 50px rgba(0, 0, 0, 0.45);
+            --bot-bg: rgba(27, 19, 70, 0.9);
+            --user-bg: #ff4b9f;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: var(--bg-gradient);
+            color: var(--primary-text);
+            display: flex;
+            align-items: stretch;
+            justify-content: center;
+        }
+
+        .page {
+            width: 100%;
+            max-width: 1200px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        /* HEADER */
+
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .brand-logo {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 2px solid var(--accent-soft);
+            box-shadow: 0 0 18px rgba(255, 75, 159, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at 30% 30%, #ff9fef, #7d3cff);
+            font-weight: 700;
+            font-size: 20px;
+        }
+
+        .brand-text-title {
+            font-size: 26px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+
+        .brand-text-subtitle {
+            font-size: 12px;
+            color: var(--secondary-text);
+            opacity: 0.9;
+        }
+
+        .badge-haja {
+            padding: 6px 14px;
+            border-radius: 999px;
+            border: 1px solid var(--accent-soft);
+            background: linear-gradient(135deg, rgba(255, 75, 159, 0.3), rgba(99, 72, 255, 0.3));
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.16em;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .badge-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #3dff9c;
+            box-shadow: 0 0 12px rgba(61, 255, 156, 0.8);
+        }
+
+        /* LAYOUT */
+
+        .layout {
+            display: grid;
+            grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.5fr);
+            gap: 22px;
+        }
+
+        /* LEFT PANEL – PROFILE */
+
+        .profile-card {
+            background: var(--card-bg);
+            border-radius: 22px;
+            padding: 18px 18px 20px;
+            border: 1px solid var(--border-soft);
+            box-shadow: var(--shadow-soft);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .profile-card::before {
+            content: "";
+            position: absolute;
+            inset: -40%;
+            opacity: 0.3;
+            background: radial-gradient(circle at 0 0, rgba(255, 75, 159, 0.7), transparent 55%),
+                        radial-gradient(circle at 100% 100%, rgba(106, 90, 255, 0.7), transparent 55%);
+            pointer-events: none;
+        }
+
+        .profile-inner {
+            position: relative;
+            z-index: 1;
+        }
+
+        .profile-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 12px;
+        }
+
+        .avatar {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            border: 2px solid var(--accent-soft);
+            overflow: hidden;
+            background: radial-gradient(circle at 30% 20%, #ffb0ff, #7037ff);
+            position: relative;
+            box-shadow: 0 0 18px rgba(0, 0, 0, 0.8);
+        }
+
+        .avatar::after {
+            content: "";
+            position: absolute;
+            inset: 16%;
+            border-radius: 50%;
+            border: 2px solid rgba(0, 0, 0, 0.75);
+            border-top-color: transparent;
+            border-bottom-color: transparent;
+            transform: rotate(-12deg);
+        }
+
+        .avatar-icon {
+            position: absolute;
+            inset: 18%;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            background: radial-gradient(circle at 30% 30%, #ffd1f8, #6d3cff);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 23px;
+        }
+
+        .profile-name {
+            font-size: 19px;
+            font-weight: 700;
+        }
+
+        .profile-role {
+            font-size: 13px;
+            color: var(--secondary-text);
+        }
+
+        .profile-chip {
+            margin-top: 4px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            border: 1px solid var(--accent-soft);
+            font-size: 11px;
+            color: var(--secondary-text);
+            background: rgba(6, 2, 32, 0.85);
+        }
+
+        .profile-body {
+            margin-top: 10px;
+            font-size: 13px;
+            color: var(--secondary-text);
+            line-height: 1.5;
+        }
+
+        .pill-row {
+            margin-top: 16px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .pill {
+            font-size: 11px;
+            padding: 5px 10px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            background: rgba(20, 15, 70, 0.9);
+            color: var(--secondary-text);
+        }
+
+        .hint-row {
+            margin-top: 16px;
+            padding: 10px 12px;
+            border-radius: 14px;
+            background: rgba(3, 255, 179, 0.04);
+            border: 1px dashed rgba(61, 255, 156, 0.5);
+            font-size: 11px;
+            color: var(--secondary-text);
+        }
+
+        /* RIGHT PANEL – CHAT */
+
+        .chat-card {
+            background: var(--card-bg);
+            border-radius: 22px;
+            padding: 16px 16px 12px;
+            border: 1px solid var(--border-soft);
+            box-shadow: var(--shadow-soft);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            height: 560px;
+            max-height: 80vh;
+        }
+
+        .chat-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .chat-title {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .chat-title-main {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .chat-title-sub {
+            font-size: 11px;
+            color: var(--secondary-text);
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #3dff9c;
+            box-shadow: 0 0 10px rgba(61, 255, 156, 0.8);
+            margin-right: 4px;
+        }
+
+        .status-text {
+            font-size: 11px;
+            color: var(--secondary-text);
+        }
+
+        .chat-status {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .pdf-upload {
+            margin-top: 2px;
+            padding: 8px 10px;
+            border-radius: 14px;
+            border: 1px dashed var(--accent-soft);
+            background: rgba(13, 5, 46, 0.9);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .pdf-upload-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .pdf-icon {
+            width: 26px;
+            height: 26px;
+            border-radius: 8px;
+            background: rgba(255, 75, 159, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+        }
+
+        .pdf-text-main {
+            font-size: 12px;
+        }
+
+        .pdf-text-sub {
+            font-size: 10px;
+            color: var(--secondary-text);
+        }
+
+        .pdf-file-label {
+            font-size: 11px;
+            padding: 6px 10px;
+            border-radius: 999px;
+            background: var(--accent);
+            border: none;
+            cursor: pointer;
+            transition: transform 0.1s ease, box-shadow 0.1s ease;
+            white-space: nowrap;
+        }
+
+        .pdf-file-label:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+        }
+
+        #pdf-input {
+            display: none;
+        }
+
+        .pdf-file-name {
+            font-size: 10px;
+            color: var(--secondary-text);
+            margin-top: 2px;
+        }
+
+        /* CHAT WINDOW */
+
+        .chat-window {
+            flex: 1;
+            margin-top: 4px;
+            border-radius: 16px;
+            background: radial-gradient(circle at top, rgba(255, 255, 255, 0.03), rgba(0, 0, 0, 0.4));
+            padding: 10px 10px 8px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .message-row {
+            display: flex;
+            align-items: flex-end;
+        }
+
+        .message-row.user {
+            justify-content: flex-end;
+        }
+
+        .message-row.bot {
+            justify-content: flex-start;
+        }
+
+        .message-bubble {
+            max-width: 72%;
+            padding: 8px 10px;
+            border-radius: 14px;
+            font-size: 13px;
+            line-height: 1.4;
+        }
+
+        .message-row.bot .message-bubble {
+            background: var(--bot-bg);
+            border-bottom-left-radius: 4px;
+        }
+
+        .message-row.user .message-bubble {
+            background: var(--user-bg);
+            border-bottom-right-radius: 4px;
+            color: #1c0121;
+            font-weight: 500;
+        }
+
+        .typing-indicator {
+            display: none;
+            font-size: 11px;
+            color: var(--secondary-text);
+        }
+
+        .typing-indicator.visible {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .dot {
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: var(--secondary-text);
+            animation: blink 1.2s infinite ease-in-out;
+        }
+
+        .dot:nth-child(2) {
+            animation-delay: 0.15s;
+        }
+
+        .dot:nth-child(3) {
+            animation-delay: 0.3s;
+        }
+
+        @keyframes blink {
+            0%, 20% { opacity: 0.2; transform: translateY(0); }
+            50% { opacity: 1; transform: translateY(-2px); }
+            100% { opacity: 0.2; transform: translateY(0); }
+        }
+
+        /* INPUT AREA */
+
+        .chat-input-row {
+            display: flex;
+            align-items: flex-end;
+            gap: 8px;
+            margin-top: 4px;
+        }
+
+        .chat-input {
+            flex: 1;
+            min-height: 38px;
+            max-height: 80px;
+            resize: none;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: rgba(7, 4, 34, 0.9);
+            padding: 8px 10px;
+            font-size: 13px;
+            color: var(--primary-text);
+            outline: none;
+        }
+
+        .chat-input::placeholder {
+            color: rgba(195, 184, 255, 0.7);
+        }
+
+        .chat-send-btn {
+            border-radius: 999px;
+            padding: 8px 14px;
+            border: none;
+            background: linear-gradient(135deg, #ff4b9f, #ff7ddb);
+            color: #16031d;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+            white-space: nowrap;
+        }
+
+        .chat-send-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.4);
+            filter: brightness(1.02);
+        }
+
+        .chat-send-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+        }
+
+        .chat-send-icon {
+            font-size: 14px;
+        }
+
+        @media (max-width: 900px) {
+            .layout {
+                grid-template-columns: 1fr;
+                height: auto;
+            }
+
+            .chat-card {
+                height: 520px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .page {
+                padding: 14px;
+            }
+
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .brand-text-title {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="page">
+
+    <!-- HEADER -->
+    <header class="header">
+        <div class="brand">
+            <div class="brand-logo">
+                AI
+            </div>
+            <div>
+                <div class="brand-text-title">HAJA<span style="color: var(--accent)">RO3B</span></div>
+                <div class="brand-text-subtitle">– Virtual Secretary for Nuit de l'Info</div>
+            </div>
+        </div>
+
+        <div class="badge-haja">
+            <span class="badge-dot"></span>
+            <span>Haja ro3b Chatbot</span>
+        </div>
+    </header>
+
+    <!-- MAIN LAYOUT -->
+    <main class="layout">
+
+        <!-- LEFT: PROFILE -->
+        <section class="profile-card">
+            <div class="profile-inner">
+                <div class="profile-header">
+                    <div class="avatar">
+                        <div class="avatar-icon">MB</div>
+                    </div>
+                    <div>
+                        <div class="profile-name">Mhamed BOUGUERRA</div>
+                        <div class="profile-role">AI Engineer</div>
+                        <div class="profile-chip">
+                            👓 Smart Assistants
+                        </div>
+                    </div>
+                </div>
+
+                <div class="profile-body">
+                    Bienvenue dans <strong>Haja ro3b</strong>, ton secrétaire virtuel pour le
+                    <strong>Défi National Nuit de l'Info 2025</strong>.
+                    <br><br>
+                    Ajoute le PDF du défi ou de ton application, puis discute avec ton chatbot
+                    pour obtenir des réponses claires, rapides et adaptées.
+                </div>
+
+                <div class="pill-row">
+                    <div class="pill">📄 Questions sur le défi</div>
+                    <div class="pill">🧠 NLP</div>
+                    <div class="pill">🌙 Nuit de l'Info 2025</div>
+                    <div class="pill">🤖 Secrétaire virtuel</div>
+                </div>
+
+                <div class="hint-row">
+                    💡 <strong>Astuce :</strong> commence par une question comme
+                    « Quels sont les objectifs du défi ? » ou
+                    « Comment s'inscrire à l'événement ? » après avoir chargé le PDF.
+                </div>
+            </div>
+        </section>
+
+        <!-- RIGHT: CHAT -->
+        <section class="chat-card">
+            <div class="chat-header">
+                <div class="chat-title">
+                    <div class="chat-title-main">Chat avec <span style="color: var(--accent)">Haja ro3b</span></div>
+                    <div class="chat-title-sub">Secrétaire virtuel pour le Défi National Nuit de l'Info 2025</div>
+                </div>
+                <div class="chat-status">
+                    <div class="status-dot"></div>
+                    <div class="status-text">En ligne</div>
+                </div>
+            </div>
+
+            <!-- PDF UPLOAD -->
+            <div class="pdf-upload">
+                <div class="pdf-upload-left">
+                    <div class="pdf-icon">📎</div>
+                    <div>
+                        <div class="pdf-text-main">Base de connaissances (PDF obligatoire)</div>
+                        <div class="pdf-text-sub">
+                            Charge le PDF du défi ou de ton application. Haja ro3b s'appuiera dessus pour répondre.
+                        </div>
+                        <div id="pdf-file-name" class="pdf-file-name"></div>
+                    </div>
+                </div>
+                <div>
+                    <label class="pdf-file-label" for="pdf-input">Choisir un PDF</label>
+                    <input id="pdf-input" type="file" accept="application/pdf" />
+                </div>
+            </div>
+
+            <!-- CHAT WINDOW -->
+            <div id="chat-window" class="chat-window">
+                <!-- Messages will be inserted here by JS -->
+            </div>
+
+            <div class="typing-indicator" id="typing-indicator">
+                <span>Haja ro3b réfléchit</span>
+                <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+            </div>
+
+            <!-- INPUT -->
+            <div class="chat-input-row">
+                <textarea
+                    id="chat-input"
+                    class="chat-input"
+                    rows="1"
+                    placeholder="Écrivez votre question ici…"
+                ></textarea>
+                <button id="send-btn" class="chat-send-btn" disabled>
+                    <span>Envoyer</span>
+                    <span class="chat-send-icon">➤</span>
+                </button>
+            </div>
+        </section>
+    </main>
+</div>
+
+<script>
+let sessionId = null;
+let selectedPdfFile = null;
+
+const chatWindow = document.getElementById("chat-window");
+const chatInput = document.getElementById("chat-input");
+const sendBtn = document.getElementById("send-btn");
+const pdfInput = document.getElementById("pdf-input");
+const pdfFileName = document.getElementById("pdf-file-name");
+const typingIndicator = document.getElementById("typing-indicator");
+
+// --- helper: add message in chat ---
+function addMessage(html, sender = "bot") {
+    const row = document.createElement("div");
+    row.className = `message-row ${sender}`;
+
+    const bubble = document.createElement("div");
+    bubble.className = "message-bubble";
+    bubble.innerHTML = html;
+
+    row.appendChild(bubble);
+    chatWindow.appendChild(row);
+    chatWindow.scrollTop = chatWindow.scrollHeight;
+}
+
+function setTyping(visible) {
+    typingIndicator.classList.toggle("visible", visible);
+}
+
+// initial welcome
+addMessage(
+    "Salam 👋 Je suis <b>Haja ro3b</b>, secrétaire virtuel du Défi National Nuit de l'Info 2025. " +
+    "Tu peux déjà me poser toutes tes questions sur le défi grâce à ma base de connaissances intégrée. " +
+    "Si tu as ton propre PDF (règlement, description de ton application, FAQ…), importe-le pour que j’adapte mes réponses à ton projet.",
+    "bot"
+);
+
+// PDF change
+pdfInput.addEventListener("change", (event) => {
+    const file = event.target.files[0];
+
+    if (!file) {
+        selectedPdfFile = null;
+        pdfFileName.textContent = "";
+        sendBtn.disabled = true;
+        return;
+    }
+
+    if (file.type !== "application/pdf") {
+        alert("Merci de sélectionner un fichier PDF uniquement.");
+        pdfInput.value = "";
+        selectedPdfFile = null;
+        pdfFileName.textContent = "";
+        sendBtn.disabled = true;
+        return;
+    }
+
+    selectedPdfFile = file;
+    pdfFileName.textContent = `Fichier chargé : ${file.name}`;
+    updateSendButtonState();
+});
+
+// enable/disable send button
+function updateSendButtonState() {
+    const hasText = chatInput.value.trim().length > 0;
+    // PDF plus obligatoire pour envoyer
+    sendBtn.disabled = !hasText;
+}
+
+// textarea input
+chatInput.addEventListener("input", updateSendButtonState);
+
+// send on click
+sendBtn.addEventListener("click", () => {
+    sendMessage();
+});
+
+// send on Enter (Shift+Enter = newline)
+chatInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+    }
+});
+
+async function sendMessage() {
+    const text = chatInput.value.trim();
+
+    if (!text) return;
+
+    addMessage(text, "user");
+    chatInput.value = "";
+    updateSendButtonState();
+    setTyping(true);
+
+    try {
+        const formData = new FormData();
+        formData.append("user_message", text);
+        if (selectedPdfFile) {
+            formData.append("file", selectedPdfFile);
+        }
+        if (sessionId) {
+            formData.append("session_id", sessionId);
+        }
+        formData.append("user_name", "Mhamed BOUGUERRA");
+        formData.append("language", "fr");
+        formData.append("role", "visitor");
+
+        // IMPORTANT: backend route must be /api/chatbot/rafiq
+        const response = await fetch("/api/chatbot/rafiq", {
+            method: "POST",
+            body: formData,
+        });
+
+        if (!response.ok) {
+            console.error("Server error:", response.status);
+            addMessage(
+                "❌ Une erreur est survenue côté serveur. Réessaie dans un instant.",
+                "bot"
+            );
+            return;
+        }
+
+        const data = await response.json();
+        sessionId = data.session_id || sessionId;
+
+        const answer = data.answer || "(Réponse vide)";
+        addMessage(answer, "bot");
+    } catch (err) {
+        console.error(err);
+        addMessage("❌ Erreur réseau. Vérifie ta connexion puis réessaie.", "bot");
+    } finally {
+        setTyping(false);
+        updateSendButtonState();
+    }
+}
+</script>
+</body>
+</html>
